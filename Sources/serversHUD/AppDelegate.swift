@@ -12,7 +12,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var widgets: HUDWidgetHost!
     private var timer: Timer?
     private var timerInterval: TimeInterval = 0
-    static let toggleHotKey = HUDHotKey(key: "p", modifiers: ["control", "option"])
+    static let toggleHotKey = HUDHotKey(key: "s", modifiers: ["control", "option"])
     /// While the panel is hidden or parked the badge is kept current at this slower pace.
     static let backgroundInterval: TimeInterval = 15
     /// While a desktop widget is placed the list is kept this fresh, panel or no panel.
@@ -51,7 +51,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             HUDStatusItemPolicy.attach(statusItem, appID: control.manifest.id, store: .home(AppEnvironment.baseDirectory))
             if AppEnvironment.hotKeysEnabled {
                 if HUDHotKeyCenter.shared.register(Self.toggleHotKey, onPress: { [weak self] in self?.panel.toggle(takeFocus: true) }) == nil {
-                    model.show("⌃⌥P is taken by another app; use the menu bar icon", error: true)
+                    model.show("⌃⌥S is taken by another app; use the menu bar icon", error: true)
                 }
             }
         }

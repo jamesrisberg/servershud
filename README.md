@@ -5,7 +5,7 @@ Every dev server listening on your Mac, in one floating glass panel. macOS 14+.
 ## What it is
 
 serversHUD is a menu bar app (no Dock icon; the rack icon shows the dev server count) with one
-**hover** panel on HUD glass. It lists the processes listening on TCP ports, grouped by process: a
+**hover** panel on HUD glass, which **⌃⌥S** opens and closes. It lists the processes listening on TCP ports, grouped by process: a
 framework glyph (Vite, Next.js, webpack, Rails, Django, Flask, Node, Python, Go, guessed from the
 command line), the ports as chips you click to open `http://localhost:<port>`, the working
 directory (click to reveal it in Finder), the uptime and the full command line. Kill sends

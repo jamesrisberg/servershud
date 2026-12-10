@@ -6,6 +6,9 @@ All notable changes to serversHUD are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+- The shortcut that opens serversHUD is now ⌃⌥S, because Wormhole uses ⌃⌥P.
+
 ## [0.3.4] - 2026-11-14
 
 ### Changed
