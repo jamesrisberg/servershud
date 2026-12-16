@@ -10,7 +10,7 @@
       "kind": "hover",
       "defaultSize": [620, 420],
       "compactSize": [44, 44],
-      "verbs": ["show", "hide", "toggle", "frame", "mode", "refresh", "kill", "open", "list"],
+      "verbs": ["show", "hide", "toggle", "frame", "mode", "refresh", "kill", "kill-all", "open", "list"],
       "settingsSchema": "settings.json",
       "order": 5
     },
@@ -25,6 +25,39 @@
         "multiple": true,
         "refresh": 5
       }
+    }
+  ],
+  "commands": [
+    {
+      "id": "toggle",
+      "title": "Show Dev Servers",
+      "help": "Show or hide the running dev servers list.",
+      "panel": "servers",
+      "hotkey": {"key": "s", "modifiers": ["control", "option"]},
+      "keywords": ["servers", "ports", "localhost"]
+    },
+    {
+      "id": "refresh",
+      "title": "Refresh Dev Servers",
+      "help": "Scan listening ports now.",
+      "action": "refresh",
+      "keywords": ["rescan", "ports", "servers"]
+    },
+    {
+      "id": "open",
+      "title": "Open Localhost Port",
+      "help": "Open a localhost port in the browser.",
+      "action": "open",
+      "input": {"arg": "port", "placeholder": "Port number (e.g. 3000)"},
+      "keywords": ["browser", "localhost", "server"]
+    },
+    {
+      "id": "kill-all",
+      "title": "Stop All Dev Servers",
+      "help": "Send SIGTERM to every running dev server.",
+      "action": "kill-all",
+      "confirm": true,
+      "keywords": ["kill", "stop", "servers"]
     }
   ]
 }

@@ -99,4 +99,25 @@ final class ControlHostTests: XCTestCase {
         XCTAssertEqual(PanelController.hoverShowDuration, 0.08)
         XCTAssertEqual(PanelController.slideHideDuration, 0.1)
     }
+
+    func testCommandHotKeysReportsManifestShortcutsInHello() throws {
+        var chords: [HUDHotKey] = []
+        var nextID: UInt32 = 1
+        let fake = HUDCommandHotKeys.Registrar(
+            register: { key, _, _ in chords.append(key); defer { nextID += 1 }; return nextID },
+            unregister: { _ in }
+        )
+        let hostFile = dir.appendingPathComponent("host.json")
+        let keys = HUDCommandHotKeys(runner: HUDCommandRunner(router: control.router),
+                                     enabled: true, hostURL: hostFile, registrar: fake)
+        control.router.commandHotKeys = keys
+        keys.evaluate()
+
+        var hello: [String: Any] = [:]
+        control.router.handle("hello", args: [:]) { hello = $0 }
+        let state = try XCTUnwrap(HUDCommandHotKeys.State(reply: hello))
+        XCTAssertEqual(state.registered, ["toggle"])
+        XCTAssertFalse(state.hosted)
+        XCTAssertEqual(chords.map(\.canonical), [HUDHotKey(key: "s", modifiers: ["control", "option"]).canonical])
+    }
 }

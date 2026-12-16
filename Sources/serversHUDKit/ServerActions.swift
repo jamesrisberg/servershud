@@ -51,6 +51,17 @@ public enum ServerActions {
         return .failed(errno: errno)
     }
 
+    /// Sends SIGTERM to every server in `targets`, passing each through `kill(pid:...)` so
+    /// pid 0/1, serversHUD itself, and other users' processes are still refused.
+    public static func killAll(_ targets: [Server], in servers: [Server],
+                               currentUID: uid_t = getuid(), ownPID: Int32 = getpid(),
+                               signaller: Signaller = { Darwin.kill($0, $1) }) -> [(server: Server, outcome: KillOutcome)] {
+        targets.map { server in
+            (server, kill(pid: server.pid, force: false, confirmed: false, servers: servers,
+                          currentUID: currentUID, ownPID: ownPID, signaller: signaller))
+        }
+    }
+
     public static func isAlive(_ pid: Int32) -> Bool { Darwin.kill(pid, 0) == 0 || errno == EPERM }
 
     /// `http://localhost:<port>`, nil for ports outside 1...65535.

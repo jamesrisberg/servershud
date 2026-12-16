@@ -12,7 +12,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var widgets: HUDWidgetHost!
     private var timer: Timer?
     private var timerInterval: TimeInterval = 0
-    static let toggleHotKey = HUDHotKey(key: "s", modifiers: ["control", "option"])
     /// While the panel is hidden or parked the badge is kept current at this slower pace.
     static let backgroundInterval: TimeInterval = 15
     /// While a desktop widget is placed the list is kept this fresh, panel or no panel.
@@ -49,10 +48,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             control.router.menuProvider = { [weak self] in self?.statusItem?.menu }
             // menuBar.consumed is kept in <home>/menubar.json, so SERVERSHUD_HOME isolates it too.
             HUDStatusItemPolicy.attach(statusItem, appID: control.manifest.id, store: .home(AppEnvironment.baseDirectory))
-            if AppEnvironment.hotKeysEnabled {
-                if HUDHotKeyCenter.shared.register(Self.toggleHotKey, onPress: { [weak self] in self?.panel.toggle(takeFocus: true) }) == nil {
-                    model.show("⌃⌥S is taken by another app; use the menu bar icon", error: true)
-                }
+            // Shortcuts are the manifest's `commands`. MacHUD hosts them while running; on its
+            // own, serversHUD registers its defaults and runs them through its router.
+            let hotKeys = HUDCommandHotKeys.attach(HUDCommandRunner(router: control.router),
+                                                   enabled: AppEnvironment.hotKeysEnabled)
+            if !hotKeys.failed.isEmpty {
+                model.show("⌃⌥S is taken by another app; use the menu bar icon", error: true)
             }
         }
         // `--snapshot-widgets <dir>`: write running-<size>.png (and -empty) from sample servers
@@ -128,7 +129,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
         let menu = NSMenu()
         menu.delegate = self
-        let toggle = NSMenuItem(title: "Show Dev Servers", action: #selector(togglePanel), keyEquivalent: "p")
+        let toggle = NSMenuItem(title: "Show Dev Servers", action: #selector(togglePanel), keyEquivalent: "s")
         toggle.keyEquivalentModifierMask = [.control, .option]
         toggle.tag = Tag.toggle.rawValue
         menu.addItem(toggle)

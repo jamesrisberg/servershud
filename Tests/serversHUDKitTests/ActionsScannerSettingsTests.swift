@@ -46,6 +46,16 @@ final class ActionsTests: XCTestCase {
         XCTAssertTrue(r.calls.isEmpty)
     }
 
+    func testKillAllSignalsEveryTargetAndRefusesUnsafe() {
+        let r = Recorder()
+        let extra = [server(pid: 4242, ports: [3000]), server(pid: 4243, ports: [5173]),
+                     server(pid: 77, ports: [631], command: "cupsd", uid: 0)]
+        let outcomes = ServerActions.killAll(extra, in: extra, currentUID: 501, ownPID: 1000, signaller: r.signaller)
+        XCTAssertEqual(outcomes.map(\.outcome), [.sent(signal: SIGTERM), .sent(signal: SIGTERM), .refused("pid 77 belongs to another user")])
+        XCTAssertEqual(r.calls.map(\.0), [4242, 4243])
+        XCTAssertEqual(r.calls.map(\.1), [SIGTERM, SIGTERM])
+    }
+
     func testCopyURL() {
         let pb = NSPasteboard(name: NSPasteboard.Name("servershud.tests.\(UUID().uuidString)"))
         XCTAssertTrue(ServerActions.copyURL(port: 5173, to: pb))

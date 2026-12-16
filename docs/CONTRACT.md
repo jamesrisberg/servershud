@@ -13,8 +13,11 @@ This page lists what serversHUD adds.
 
 - Manifest: `Sources/serversHUD/Resources/machud.json`: app `xyz.machud.servershud`, socket `servershud`, a hover panel
   `servers` (`kind: hover`, symbol `server.rack`, default 620x420, compact 44x44, settings schema
-  `settings.json`, verbs `show hide toggle frame mode refresh kill open list`, dock `order` 5:
-  after Scratch, Stash, ffmpegHUD and magickHUD).
+  `settings.json`, verbs `show hide toggle frame mode refresh kill kill-all open list`, dock `order` 5:
+  after Scratch, Stash, ffmpegHUD and magickHUD), plus `commands` (`toggle` with default shortcut `⌃⌥S`,
+  `refresh`, `open`, and `kill-all` with `confirm: true`). Shortcuts are registered through
+  `HUDCommandHotKeys` so MacHUD hosts them while running and serversHUD falls back to its manifest
+  defaults when standalone.
 - Widget: a second manifest panel `running` (`kind: widget`, title "Running Servers", sizes
   `small` and `medium`, default `small`, `multiple` true, `refresh` 5, no per-instance settings
   schema). It is not a dock panel (HUDKit's `dockPanels` leaves it out) and takes no `panel`
@@ -51,6 +54,7 @@ This page lists what serversHUD adds.
 | `action refresh` | | rescans now; `{count, total}` (dev servers, every listener) |
 | `action list` | `all=1` (optional) | a fresh scan as the `devops --json servers` document plus `ok` and `count`: `{ok, count, collector: "servers", generatedAt, entries: [...]}`. Dev servers only unless `all=1` |
 | `action kill` | `pid=`, `force=1` (optional) | rescans, then sends SIGTERM (or SIGKILL with `force=1`, which is the caller's confirmation) — only to a pid that is listening right now and belongs to the current user; never pid 0/1 or serversHUD itself. Waits up to 2 s for the process to exit and rescans: `{pid, signal, exited}`. Refusals: `{ok: false, error: "not a listening server" / "pid N belongs to another user" / ...}` |
+| `action kill-all` | | rescans and sends SIGTERM to every running dev server (matching Dev Only and the ignore list, with the same per-pid safety checks as `kill`): `{killed, failed, count}` |
 | `action open` | `port=` (or `pid=` of a listed server) | opens `http://localhost:<port>`: `{url}` |
 | `action show` / `hide` / `toggle` | | same as the panel verbs |
 | `action snapshot` | `path=` | writes a PNG of the panel as it is (not in the manifest; for docs and checks) |
