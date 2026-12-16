@@ -6,6 +6,8 @@ All notable changes to serversHUD are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-16
+
 ### Added
 - Commands for MacHUD's search bar and Shortcuts page: Show Dev Servers (`⌃⌥S`), Refresh Dev Servers, Open Localhost Port, and Stop All Dev Servers (with confirmation).
 
