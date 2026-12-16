@@ -10,8 +10,8 @@ final class ControlHost: HUDPanelHost {
     static let panelID = "servers"
     /// The desktop widget type: a `kind: widget` manifest panel, served by `HUDWidgetHost` (see ServersWidget.swift).
     static let widgetType = "running"
-    static let actions = ["show", "hide", "toggle", "refresh", "kill", "open", "list"]
-    static let verbs = ["show", "hide", "toggle", "frame", "mode", "refresh", "kill", "open", "list"]
+    static let actions = ["show", "hide", "toggle", "refresh", "kill", "kill-all", "open", "list"]
+    static let verbs = ["show", "hide", "toggle", "frame", "mode", "refresh", "kill", "kill-all", "open", "list"]
 
     /// Used when running outside a bundle (e.g. `swift run`); mirrors Sources/serversHUD/Resources/machud.json.
     static let builtinManifest = HUDManifest(id: "xyz.machud.servershud", name: "serversHUD", socket: "servershud", panels: [
@@ -20,6 +20,17 @@ final class ControlHost: HUDPanelHost {
                           verbs: verbs, settingsSchema: "settings.json", kind: .hover, order: 5),
         HUDManifest.Panel(id: widgetType, title: "Running Servers", symbol: "server.rack", kind: .widget,
                           widget: HUDWidgetSpec(sizes: [.small, .medium], defaultSize: .small, multiple: true, refresh: 5)),
+    ], commands: [
+        HUDCommand(id: "toggle", title: "Show Dev Servers", help: "Show or hide the running dev servers list.",
+                   panel: panelID, hotkey: HUDHotKey(key: "s", modifiers: ["control", "option"]),
+                   keywords: ["servers", "ports", "localhost"]),
+        HUDCommand(id: "refresh", title: "Refresh Dev Servers", help: "Scan listening ports now.",
+                   action: "refresh", keywords: ["rescan", "ports", "servers"]),
+        HUDCommand(id: "open", title: "Open Localhost Port", help: "Open a localhost port in the browser.",
+                   action: "open", input: HUDCommand.Input(arg: "port", placeholder: "Port number (e.g. 3000)"),
+                   keywords: ["browser", "localhost", "server"]),
+        HUDCommand(id: "kill-all", title: "Stop All Dev Servers", help: "Send SIGTERM to every running dev server.",
+                   action: "kill-all", confirm: true, keywords: ["kill", "stop", "servers"]),
     ])
 
     let manifest: HUDManifest
@@ -178,6 +189,25 @@ final class ControlHost: HUDPanelHost {
                         done(["ok": true, "pid": Int(pid), "signal": outcome.signalName ?? "", "exited": exited])
                     }
                 }
+            }
+        case "kill-all":
+            // Stop only running dev servers (matching Dev Only + ignore list) against a fresh scan.
+            model.refresh { [weak self] servers in
+                guard let self else { return }
+                let targets = ServerFilter(devOnly: true, ignore: self.model.settings.ignoreList).apply(servers)
+                let results = ServerActions.killAll(targets, in: servers)
+                var killed: [Int] = []
+                var failed: [[String: Any]] = []
+                for (server, outcome) in results {
+                    if outcome.ok {
+                        self.model.markStopping(server.pid)
+                        killed.append(Int(server.pid))
+                    } else {
+                        failed.append(["pid": Int(server.pid), "error": outcome.description])
+                    }
+                }
+                if !killed.isEmpty { self.model.refreshSoon() }
+                done(["ok": true, "killed": killed, "failed": failed, "count": killed.count])
             }
         case "snapshot":
             // Not in the manifest: a PNG of the panel as it is now, for docs and checks.

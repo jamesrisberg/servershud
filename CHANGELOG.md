@@ -6,8 +6,15 @@ All notable changes to serversHUD are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+- Commands for MacHUD's search bar and Shortcuts page: Show Dev Servers (`⌃⌥S`), Refresh Dev Servers, Open Localhost Port, and Stop All Dev Servers (with confirmation).
+
 ### Changed
 - The shortcut that opens serversHUD is now ⌃⌥S, because Wormhole uses ⌃⌥P.
+- MacHUD now manages serversHUD's shortcut while running; serversHUD falls back to its default `⌃⌥S` when run standalone (HUDKit contract 0.6).
+
+### Fixed
+- The status menu item for Show Dev Servers now displays `⌃⌥S` instead of `⌃⌥P`.
 
 ## [0.3.4] - 2026-11-14
 
