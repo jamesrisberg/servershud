@@ -151,13 +151,13 @@ final class ControlHost: HUDPanelHost {
             done(["ok": true, "visible": panel.isShown])
         case "refresh":
             model.refresh { [weak self] servers in
-                guard let self else { return }
+                guard let self else { done(["ok": false, "error": "host gone"]); return }
                 done(["ok": true, "count": self.model.devServers.count, "total": servers.count])
             }
         case "list":
             let all = Self.flag(args["all"])
             model.refresh { [weak self] servers in
-                guard let self else { return }
+                guard let self else { done(["ok": false, "error": "host gone"]); return }
                 done(self.listResponse(servers, all: all))
             }
         case "open":
@@ -178,7 +178,7 @@ final class ControlHost: HUDPanelHost {
             let force = Self.flag(args["force"])
             // Kill against a fresh scan, so only a pid listening right now can be signalled.
             model.refresh { [weak self] servers in
-                guard let self else { return }
+                guard let self else { done(["ok": false, "error": "host gone"]); return }
                 let outcome = ServerActions.kill(pid: pid, force: force, confirmed: force, servers: servers)
                 guard outcome.ok else {
                     done(["ok": false, "pid": Int(pid), "error": outcome.description]); return
@@ -193,7 +193,7 @@ final class ControlHost: HUDPanelHost {
         case "kill-all":
             // Stop only running dev servers (matching Dev Only + ignore list) against a fresh scan.
             model.refresh { [weak self] servers in
-                guard let self else { return }
+                guard let self else { done(["ok": false, "error": "host gone"]); return }
                 let targets = ServerFilter(devOnly: true, ignore: self.model.settings.ignoreList).apply(servers)
                 let results = ServerActions.killAll(targets, in: servers)
                 var killed: [Int] = []
